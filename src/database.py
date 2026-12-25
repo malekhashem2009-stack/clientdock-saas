@@ -23,7 +23,7 @@ def normalize_postgres_url(raw_url: str) -> str:
     parsed = urlparse(url)
     host = (parsed.hostname or "").lower()
     query_params = dict(parse_qsl(parsed.query, keep_blank_values=True))
-    if "sslmode" not in query_params and host not in ("localhost", "127.0.0.1", "::1", ""):
+    if "sslmode" not in query_params and "." in host and host not in ("localhost", "127.0.0.1", "::1", ""):
         query_params["sslmode"] = "require"
     new_query = urlencode(query_params)
     return urlunparse(parsed._replace(query=new_query))

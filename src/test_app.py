@@ -177,6 +177,9 @@ class DualDatabaseLayerTest(unittest.TestCase):
         local_pg = "postgresql://user:pass@localhost:5432/clientdock"
         self.assertEqual(db.normalize_postgres_url(local_pg), local_pg)
 
+        render_internal = "postgresql://user:pass@dpg-abc123-a/clientdock"
+        self.assertEqual(db.normalize_postgres_url(render_internal), render_internal)
+
         with mock.patch.dict(os.environ, {"DATABASE_URL": supa}, clear=False):
             engine, target = db.resolve_database_target()
             self.assertEqual(engine, "postgresql")
