@@ -25,9 +25,10 @@ def utc_now():
 def get_connection(db_path=None):
     path = get_db_path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(path))
+    conn = sqlite3.connect(str(path), timeout=30.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 5000")
     try:
         yield conn
         conn.commit()
@@ -40,6 +41,7 @@ def get_connection(db_path=None):
 
 def init_db(db_path=None):
     with get_connection(db_path) as conn:
+        conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS projects (
@@ -103,6 +105,13 @@ def init_db(db_path=None):
 
 
 def seed_demo_data(db_path=None):
+    try:
+        return _seed_demo_data_inner(db_path)
+    except sqlite3.IntegrityError:
+        return False
+
+
+def _seed_demo_data_inner(db_path=None):
     with get_connection(db_path) as conn:
         count = conn.execute("SELECT COUNT(*) FROM projects").fetchone()[0]
         if count > 0:

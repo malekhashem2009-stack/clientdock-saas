@@ -5,3 +5,5 @@
 - **2026-12-25:** تعطّل أداة `node` محلياً في Termux بسبب نقص `libicui18n.so.79` لا يؤثر على تشغيل أو نشر ClientDock (تطبيق Python/Flask بالكامل)؛ تم اعتماد اختبارات Python الشاملة للتحقق من القوالب والأصول.
 - **2026-12-25:** تحويل `get_connection` في `src/database.py` إلى `@contextmanager` مع `commit/rollback/close` لإغلاق اتصالات SQLite تلقائياً وإزالة كافة تحذيرات `ResourceWarning` في Python 3.14.
 - **2026-12-25:** اعتماد `~~~` لبلوكات الكود داخل ملفات Markdown المولّدة عبر heredoc لتجنب تداخلها مع مستخرج بلوكات Bash في الجسر التلقائي.
+- **2026-12-25:** ضبط Gunicorn على `--workers 1 --threads 4 --preload` وتفعيل SQLite `WAL` و`busy_timeout=5000` لمنع أقفال قاعدة البيانات وتقليل استهلاك الذاكرة على خطة Render المجانية.
+- **2026-12-25:** إنشاء المستودع كـ Private (`malekhashem2009-stack/clientdock-saas`) لحماية كود المنتج وحزمة التسويق التجارية مع دعم كامل للنشر عبر Render Blueprint.

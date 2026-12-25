@@ -1,36 +1,33 @@
-# ClientDock — دليل النشر السحابي وتفعيل الدفع في 10 دقائق
+# ClientDock — دليل النشر السحابي على Render وتفعيل الدفع
 
-عندما تصحو صباحاً، اتبع هذه الخطوات الأربع فقط ليصبح التطبيق منشوراً على الإنترنت وجاهزاً لاستقبال المدفوعات فوراً:
+المستودع جاهز ومرفوع على GitHub: `https://github.com/malekhashem2009-stack/clientdock-saas`
 
-## الخطوة 1: التشغيل المحلي السريع للمعاينة (دقيقة واحدة)
-افتح Termux ونفّذ:
+## الخطوة 1: النشر الفوري على Render عبر Blueprint (دقيقتان)
+1. افتح لوحة التحكم في [dashboard.render.com](https://dashboard.render.com).
+2. اضغط **New +** ← اختر **Blueprint**.
+3. اختر مستودع `malekhashem2009-stack/clientdock-saas` (من فرع `main`).
+4. سيقرأ Render ملف `render.yaml` تلقائياً ويبني الخدمة `clientdock-saas` عبر `gunicorn` مع فحص صحة تلقائي `/api/health` وشهادة HTTPS مجانية.
+5. اضغط **Apply** وانتظر نحو دقيقتين حتى تصبح الحالة **Live**.
+
+## الخطوة 2: التحقق بعد الإقلاع
+افتح الرابط الذي يمنحه Render (مثل `https://clientdock-saas.onrender.com`) وتأكد من عمل:
+- `/` (صفحة الهبوط وحاسبة ROI)
+- `/api/health` (يرجع `"status": "ok"`)
+- `/dashboard` (لوحة التحكم)
+- `/guard` (فاحص العقود المجاني)
+- `/portal/demo-nova-saas` (البوابة التجريبية)
+
+> **ملاحظة حول حفظ البيانات في الإنتاج:** على خطة Render المجانية يعاد ضبط القرص عند إعادة التشغيل. فور استقبال أول عملاء فعليين، أضف **Persistent Disk** (مثلاً `/var/data`) واضبط متغير البيئة `CLIENTDOCK_DB_PATH=/var/data/clientdock.db` لحفظ قاعدة بيانات SQLite بشكل دائم.
+
+## الخطوة 3: تخصيص الهوية وروابط الدفع (من Environment Variables في Render)
+بدون أي تعديل على الكود، حدّث المتغيرات التالية داخل إعدادات الخدمة في Render:
+- `AGENCY_NAME`: اسم وكالتك أو علامتك التجارية.
+- `STRIPE_PAYMENT_LINK_STARTER`: رابط دفع خطة Starter ($29/mo) من LemonSqueezy / Gumroad / Paddle / Stripe.
+- `STRIPE_PAYMENT_LINK_AGENCY`: رابط دفع خطة Agency ($79/mo).
+- (أو اتركهما `#waitlist` لتحصيل Founders Deal $149 يدوياً عبر التحويل المباشر لأول العملاء).
+
+## الخطوة 4: التشغيل المحلي عند الحاجة للتطوير
 ~~~bash
 cd ~/Desktop/work/CLIENTS/ClientDock
 PORT=5050 python3 src/app.py
 ~~~
-افتح المتصفح على `http://127.0.0.1:5050` لمعاينة صفحة الهبوط، لوحة التحكم `/dashboard`، فاحص العقود `/guard`، والبوابة الحية `/portal/demo-nova-saas`.
-
-## الخطوة 2: الرفع إلى GitHub والنشر المجاني على Render (4 دقائق)
-1. أنشئ مستودعاً جديداً على GitHub (مثال: `clientdock-saas`).
-2. من داخل مجلد المشروع نفّذ:
-~~~bash
-git remote add origin https://github.com/YOUR_USERNAME/clientdock-saas.git
-git push -u origin main
-~~~
-3. ادخل إلى [render.com](https://render.com) ← اضغط **New +** ← اختر **Blueprint** ← اربط المستودع.
-4. سيقرأ Render ملف `render.yaml` تلقائياً ويبني التطبيق ويشغّله عبر `gunicorn` مع شهادة HTTPS مجانية ورابط عام.
-
-> **ملاحظة مهمة لقاعدة البيانات في الإنتاج:** على خطة Render المجانية، القرص مؤقت عند إعادة التشغيل. فور وصول أول مشتركين مدفوعين، أضف **Render Persistent Disk** (مسار `/var/data`) واضبط متغير البيئة `CLIENTDOCK_DB_PATH=/var/data/clientdock.db` أو اربط قاعدة بيانات Postgres/Supabase لحفظ البيانات بشكل دائم 100%.
-
-## الخطوة 3: تفعيل روابط الدفع (3 دقائق)
-يدعم التطبيق روابط دفع مباشرة عبر متغيرات البيئة (بدون تعديل حرف واحد في الكود):
-1. أنشئ رابطي دفع (Starter $29/mo و Agency $79/mo) عبر أحد المزوّدين:
-   - **عالمياً:** LemonSqueezy أو Paddle أو Gumroad أو Stripe Payment Links.
-   - **للعملاء في المنطقة العربية:** يمكنك ترك الزر موجّهاً إلى `#waitlist` وتأكيد الدفع عبر USDT / تحويل بنكي / شام كاش يدوياً لأول 20 عميلاً (Founders Deal $149).
-2. في إعدادات Render ← **Environment Variables** ضع الروابط في:
-   - `STRIPE_PAYMENT_LINK_STARTER`
-   - `STRIPE_PAYMENT_LINK_AGENCY`
-   - `AGENCY_NAME` (اسم وكالتك أو علامتك التجارية)
-
-## الخطوة 4: إطلاق الحملة الأولى (دقيقتان)
-افتح `deliverables/02_Marketing_Copy_and_Scripts.md`، استبدل `[YOUR_URL]` برابط Render الخاص بك، وابدأ بنشر أداة فحص العقود المجانية `/guard` على X وLinkedIn وReddit، ثم راسل أول 10 وكالات رقمية باستخدام القوالب الجاهزة.
