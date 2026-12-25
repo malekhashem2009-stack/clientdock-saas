@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: clientdock-saas
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --chdir src app:app --bind 0.0.0.0:$PORT --workers 2 --threads 2 --timeout 60
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: AGENCY_NAME
+        value: ClientDock Studio
+      - key: STRIPE_PAYMENT_LINK_STARTER
+        value: "#waitlist"
+      - key: STRIPE_PAYMENT_LINK_AGENCY
+        value: "#waitlist"

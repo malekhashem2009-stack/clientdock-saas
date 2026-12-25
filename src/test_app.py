@@ -38,9 +38,9 @@ class ClientDockIntegrationTest(unittest.TestCase):
             self.assertIn("ClientDock", res.get_data(as_text=True))
 
         for asset in ["/static/css/style.css", "/static/js/app.js"]:
-            res = self.client.get(asset)
-            self.assertEqual(res.status_code, 200, f"Asset failed: {asset}")
-            self.assertGreater(len(res.data), 2000)
+            with self.client.get(asset) as res:
+                self.assertEqual(res.status_code, 200, f"Asset failed: {asset}")
+                self.assertGreater(len(res.data), 2000)
 
         res_404 = self.client.get("/portal/does-not-exist-xyz")
         self.assertEqual(res_404.status_code, 404)

@@ -6,4 +6,4 @@
 - [x] المهمة 4: تصميم نظام الواجهات `src/static/css/style.css` و`src/static/js/app.js` وبناء صفحة الهبوط البيعية `src/templates/landing.html` مع حاسبة ROI ونموذج التسجيل.
 - [x] المهمة 5: بناء لوحة التحكم `src/templates/dashboard.html`، بوابة العميل القابلة للمشاركة والتوقيع والطباعة `src/templates/portal.html`، وصفحة فاحص العقود `src/templates/guard.html`.
 - [x] المهمة 6: كتابة وتشغيل اختبارات التكامل الشاملة `src/test_app.py` واختبار تشغيل السيرفر الفعلي محلياً للتأكد من خلو جميع الصفحات والـ APIs من أي أخطاء.
-- [ ] المهمة 7: إعداد حزمة الإطلاق والتسويق الكاملة وملفات النشر السحابي (`render.yaml`, `Procfile`) وتجميع المخرجات النهائية في `deliverables/` بما فيها `ClientDock_Release.zip`.
+- [x] المهمة 7: إعداد حزمة الإطلاق والتسويق الكاملة وملفات النشر السحابي (`render.yaml`, `Procfile`) وتجميع المخرجات النهائية في `deliverables/` بما فيها `ClientDock_Release.zip`.
