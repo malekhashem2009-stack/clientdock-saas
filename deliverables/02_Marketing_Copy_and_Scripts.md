@@ -1,6 +1,6 @@
 # ClientDock — حزمة النصوص التسويقية وقوالب البيع الجاهزة
 
-> **ملاحظة:** استبدل `[YOUR_URL]` برابط موقعك الحي على Render فور النشر (مثال: `https://clientdock.onrender.com`).
+> **الرابط الحي المفعّل تلقائياً:** `https://clientdock-saas-383s.onrender.com` (جميع الروابط أدناه جاهزة للنسخ والنشر المباشر).
 
 ---
 
@@ -15,7 +15,7 @@
   Instead of paying $80+/mo for bloated enterprise tools, ClientDock gives you two high-leverage tools in one lightweight app:
   1. **Shareable Client Portals:** Proposals, milestone tracking, printable PDF view, and timestamped e-signatures with a full audit log.
   2. **Free Scope & Contract Guard (`/guard`):** Paste any client contract (English or Arabic) to get an instant safety score (0–100), detected red flags, and a copy-paste protection addendum.
-  Try the live demo portal and free contract scanner right now (no signup needed): `[YOUR_URL]`
+  Try the live demo portal and free contract scanner right now (no signup needed): `https://clientdock-saas-383s.onrender.com`
   We're offering a limited **$149 Founders Lifetime Deal** for the first 50 agencies. Would love your honest feedback!
 
 ---
@@ -37,7 +37,7 @@
 - غياب رسوم الإلغاء (Kill Fee)
 - العمل التجريبي المجاني
 
-جرّبها مجاناً بدون تسجيل: `[YOUR_URL]/guard`
+جرّبها مجاناً بدون تسجيل: `https://clientdock-saas-383s.onrender.com/guard`
 
 **التغريدة 3:**
 ولما تجهّز عرضك، بدل ما تبعت ملف PDF يضيع بالواتساب، ClientDock بتولّدلك **بوابة عميل برابط مباشر**:
@@ -46,11 +46,11 @@
 ✓ توقيع إلكتروني موثّق بالوقت + سجل تدقيق
 ✓ تصدير PDF بضغطة زر
 
-شوف مثال حي: `[YOUR_URL]/portal/demo-nova-saas`
+شوف مثال حي: `https://clientdock-saas-383s.onrender.com/portal/demo-nova-saas`
 
 **التغريدة 4 (العرض):**
 فتحت عرض المؤسسين لأول 50 وكالة ومستقل بـ **$149 دفعة واحدة مدى الحياة** (بدل $79 شهرياً).
-سجّل اسمك هون أو ابعتلي رسالة خاصة لتفعيل نسختك اليوم: `[YOUR_URL]/#waitlist`
+سجّل اسمك هون أو ابعتلي رسالة خاصة لتفعيل نسختك اليوم: `https://clientdock-saas-383s.onrender.com/#waitlist`
 
 ---
 
@@ -64,8 +64,8 @@
 1. **بوابات عملاء احترافية** تحتوي المراحل، الدفعة المقدمة، التوقيع الإلكتروني الموثّق، والتصدير كـ PDF.
 2. **فاحص ثغرات العقود المجاني (عربي/إنجليزي)** الذي يقيّم عقدك من 100 ويقترح ملحق حماية جاهزاً قبل التوقيع.
 
-جرّب فاحص العقود مجاناً الآن بدون تسجيل: `[YOUR_URL]/guard`
-واستكشف بوابة العميل الحية: `[YOUR_URL]`
+جرّب فاحص العقود مجاناً الآن بدون تسجيل: `https://clientdock-saas-383s.onrender.com/guard`
+واستكشف بوابة العميل الحية: `https://clientdock-saas-383s.onrender.com`
 
 ---
 
@@ -74,7 +74,7 @@
 **Body:**
 Hey everyone — after seeing too many freelancers get stuck in scope creep or unpaid final invoices, I built a small free tool called **Scope Guard** (part of ClientDock) where you can paste a contract or proposal and it immediately flags 8 common traps (no upfront deposit, unbounded revisions, early IP transfer, no kill fee, Net 60+, free spec work, vague scope, missing feedback windows) and generates a copy-paste protection addendum.
 
-No signup or paywall required to run the scanner: `[YOUR_URL]/guard`
+No signup or paywall required to run the scanner: `https://clientdock-saas-383s.onrender.com/guard`
 Would love feedback from fellow freelancers/agency owners on what other red-flag clauses I should add next!
 
 ---
@@ -83,7 +83,7 @@ Would love feedback from fellow freelancers/agency owners on what other red-flag
 
 ### قالب 1: رسالة LinkedIn / DM قصيرة لمدير وكالة تصميم أو برمجة (عربي)
 > مرحباً [الاسم]، شفت شغلكم في [اسم الوكالة] — ممتاز جداً. سؤال سريع: كيف بتسلّموا عروض المشاريع والموافقات للعملاء حالياً (PDF وواتساب ولا بوابة خاصة)؟
-> بنيت أداة بسيطة اسمها **ClientDock** بتعطيك رابط بوابة احترافي لكل عميل مع توقيع إلكتروني وفاحص ثغرات عقود فوري. هاد رابط معاينة حية بياخد 20 ثانية: `[YOUR_URL]/portal/demo-almanar-store` — إذا عجبك بفعلّك نسخة تجريبية باسم وكالتك مجاناً.
+> بنيت أداة بسيطة اسمها **ClientDock** بتعطيك رابط بوابة احترافي لكل عميل مع توقيع إلكتروني وفاحص ثغرات عقود فوري. هاد رابط معاينة حية بياخد 20 ثانية: `https://clientdock-saas-383s.onrender.com/portal/demo-almanar-store` — إذا عجبك بفعلّك نسخة تجريبية باسم وكالتك مجاناً.
 
 ### قالب 2: إيميل بارد لوكالات SaaS / Webflow / Shopify (إنجليزي)
 > **Subject:** Quick way to stop scope creep at [Agency Name]
@@ -91,14 +91,14 @@ Would love feedback from fellow freelancers/agency owners on what other red-flag
 > Loved the recent build your team shipped for [Client/Portfolio Project].
 > Quick question: do your clients still approve milestones over email threads, or do you give them a dedicated portal?
 > I built **ClientDock** — a lightweight client portal with timestamped e-signatures, milestone tracking, and a built-in Contract Scope Guard that flags revision/payment loopholes before kickoff.
-> Live 15-second demo portal here: `[YOUR_URL]/portal/demo-nova-saas`
+> Live 15-second demo portal here: `https://clientdock-saas-383s.onrender.com/portal/demo-nova-saas`
 > Happy to spin up a branded workspace for [Agency Name] this week if useful. Worth a quick look?
 
 ### قالب 3: رسالة متابعة بعد 3 أيام (Follow-up)
-> مرحباً [الاسم]، بس حبيت أرفع الرسالة فوق — إذا حابب تجرّب أداة فحص العقود المجانية على آخر عرض سعر بعتوه لعميل (ما بتحتاج تسجيل)، هي الرابط المباشر: `[YOUR_URL]/guard`. وبالتوفيق بشغلكم!
+> مرحباً [الاسم]، بس حبيت أرفع الرسالة فوق — إذا حابب تجرّب أداة فحص العقود المجانية على آخر عرض سعر بعتوه لعميل (ما بتحتاج تسجيل)، هي الرابط المباشر: `https://clientdock-saas-383s.onrender.com/guard`. وبالتوفيق بشغلكم!
 
 ### قالب 4: رسالة لمستقل نشر أنه يعاني من تأخر الدفع أو كثرة التعديلات
-> يعطيك العافية [الاسم]، قرأت منشورك عن موضوع التعديلات الإضافية — للأسف أغلبنا مرّ فيها. عملت أداة مجانية بتفحص نص الاتفاق وبتولّدلك «ملحق حماية نطاق عمل» جاهز تبعته للعميل قبل ما تبدأ أي مشروع جديد: `[YOUR_URL]/guard`. إن شاء الله تفيدك وتوفر عليك وجع راس.
+> يعطيك العافية [الاسم]، قرأت منشورك عن موضوع التعديلات الإضافية — للأسف أغلبنا مرّ فيها. عملت أداة مجانية بتفحص نص الاتفاق وبتولّدلك «ملحق حماية نطاق عمل» جاهز تبعته للعميل قبل ما تبدأ أي مشروع جديد: `https://clientdock-saas-383s.onrender.com/guard`. إن شاء الله تفيدك وتوفر عليك وجع راس.
 
 ### قالب 5: تحويل مسجّلي الـ Waitlist إلى عملاء دافعين (Closing Email)
 > **Subject:** نسختك على ClientDock جاهزة + عرض المؤسسين ($149)

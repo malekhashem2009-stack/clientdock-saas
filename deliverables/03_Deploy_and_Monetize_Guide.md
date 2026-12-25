@@ -1,3 +1,7 @@
+> **الحالة: منشور ويعمل حياً على Render!**
+> **الرابط المباشر:** `https://clientdock-saas-383s.onrender.com`
+> **معرّف الخدمة:** `srv-dcncnhvb9u1s73boubig`
+
 # ClientDock — دليل النشر السحابي على Render وتفعيل الدفع
 
 المستودع جاهز ومرفوع على GitHub: `https://github.com/malekhashem2009-stack/clientdock-saas`
