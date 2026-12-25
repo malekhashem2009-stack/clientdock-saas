@@ -1,12 +1,15 @@
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SRC_DIR = Path(__file__).resolve().parent
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+import database as db
 from app import create_app
 from scope_guard import SAMPLE_CONTRACTS
 
@@ -27,6 +30,9 @@ class ClientDockIntegrationTest(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         data = res.get_json()
         self.assertEqual(data["status"], "ok")
+        self.assertEqual(data["database"]["engine"], "sqlite")
+        self.assertEqual(data["database"]["provider"], "local_sqlite")
+        self.assertFalse(data["database"]["persistent"])
         self.assertEqual(data["stats"]["total_projects"], 2)
         self.assertEqual(data["stats"]["approved_projects"], 1)
         self.assertEqual(data["stats"]["total_pipeline"], 8200.0)
@@ -49,7 +55,6 @@ class ClientDockIntegrationTest(unittest.TestCase):
         self.assertEqual(res_api_404.status_code, 404)
 
     def test_project_milestone_and_signature_lifecycle(self):
-        # Validation failure checks
         bad_res = self.client.post("/api/projects", json={"title": "Only Title"})
         self.assertEqual(bad_res.status_code, 400)
 
@@ -60,7 +65,6 @@ class ClientDockIntegrationTest(unittest.TestCase):
         })
         self.assertEqual(bad_email.status_code, 400)
 
-        # Create valid project
         create_res = self.client.post("/api/projects", json={
             "title": "B2B SaaS Launch Funnel",
             "client_name": "Vertex Cloud",
@@ -83,7 +87,6 @@ class ClientDockIntegrationTest(unittest.TestCase):
         self.assertEqual(project["deposit_amount"], 1000.0)
         self.assertEqual(project["progress_percent"], 0)
 
-        # Add third milestone
         ms_res = self.client.post(f"/api/projects/{pid}/milestones", json={
             "title": "Launch Support",
             "amount": 500,
@@ -94,17 +97,14 @@ class ClientDockIntegrationTest(unittest.TestCase):
         self.assertEqual(updated["total_amount"], 3000.0)
         self.assertEqual(len(updated["milestones"]), 3)
 
-        # Update first milestone to completed
         m1_id = updated["milestones"][0]["id"]
         patch_res = self.client.patch(f"/api/milestones/{m1_id}", json={"status": "completed"})
         self.assertEqual(patch_res.status_code, 200)
         self.assertEqual(patch_res.get_json()["project"]["progress_percent"], 33)
 
-        # Invalid milestone status
         bad_patch = self.client.patch(f"/api/milestones/{m1_id}", json={"status": "invalid_state"})
         self.assertEqual(bad_patch.status_code, 400)
 
-        # Sign portal electronically
         bad_sign = self.client.post(f"/api/portal/{token}/sign", json={"signer_name": "A"})
         self.assertEqual(bad_sign.status_code, 400)
 
@@ -116,7 +116,6 @@ class ClientDockIntegrationTest(unittest.TestCase):
         self.assertTrue(signed["signed_at"])
         self.assertGreaterEqual(len(signed["audit_logs"]), 4)
 
-        # Portal HTML reflects signed state
         portal_html = self.client.get(f"/portal/{token}").get_data(as_text=True)
         self.assertIn("Omar Haddad - CEO", portal_html)
         self.assertIn("شهادة اعتماد وتوقيع إلكتروني", portal_html)
@@ -145,7 +144,6 @@ class ClientDockIntegrationTest(unittest.TestCase):
         self.assertEqual(safe_res.status_code, 200)
         self.assertEqual(safe_res.get_json()["risk_level"], "low")
 
-        # Verify scans_count incremented to 3
         health = self.client.get("/api/health").get_json()
         self.assertEqual(health["stats"]["scans_count"], 3)
 
@@ -167,6 +165,110 @@ class ClientDockIntegrationTest(unittest.TestCase):
         leads = list_res.get_json()["leads"]
         self.assertEqual(len(leads), 2)
         self.assertEqual(leads[0]["email"], "layla@brandforge.co")
+
+
+class DualDatabaseLayerTest(unittest.TestCase):
+    def test_postgres_url_normalization_and_detection(self):
+        supa = "postgres://postgres.abc:secret@aws-0-eu-central-1.pooler.supabase.com:6543/postgres"
+        norm = db.normalize_postgres_url(supa)
+        self.assertTrue(norm.startswith("postgresql://"))
+        self.assertIn("sslmode=require", norm)
+
+        local_pg = "postgresql://user:pass@localhost:5432/clientdock"
+        self.assertEqual(db.normalize_postgres_url(local_pg), local_pg)
+
+        with mock.patch.dict(os.environ, {"DATABASE_URL": supa}, clear=False):
+            engine, target = db.resolve_database_target()
+            self.assertEqual(engine, "postgresql")
+            self.assertIn("sslmode=require", target)
+
+            info = db.get_db_info()
+            self.assertEqual(info, {"engine": "postgresql", "provider": "supabase", "persistent": True})
+
+            # Explicit local path still isolates tests to SQLite even when DATABASE_URL is set
+            eng_override, _ = db.resolve_database_target(Path("/tmp/override.db"))
+            self.assertEqual(eng_override, "sqlite")
+
+        generic_pg = "postgresql://user:pass@db.example.com:5432/app"
+        with mock.patch.dict(os.environ, {"DATABASE_URL": generic_pg}, clear=False):
+            info = db.get_db_info()
+            self.assertEqual(info["provider"], "postgresql")
+            self.assertTrue(info["persistent"])
+
+    def test_sql_adaptation_and_schema_generation(self):
+        q = "SELECT * FROM projects WHERE title LIKE '50%' AND id = ? AND status = ?"
+        self.assertEqual(db.adapt_sql(q, "sqlite"), q)
+        self.assertEqual(
+            db.adapt_sql(q, "postgresql"),
+            "SELECT * FROM projects WHERE title LIKE '50%%' AND id = %s AND status = %s",
+        )
+
+        pg_stmts = db._schema_statements("postgresql")
+        self.assertEqual(len(pg_stmts), 5)
+        self.assertTrue(all("SERIAL PRIMARY KEY" in s for s in pg_stmts))
+        self.assertIn("DOUBLE PRECISION", pg_stmts[1])
+
+        sqlite_stmts = db._schema_statements("sqlite")
+        self.assertTrue(all("INTEGER PRIMARY KEY AUTOINCREMENT" in s for s in sqlite_stmts))
+
+    def test_postgres_handle_returning_id_and_transaction_lifecycle(self):
+        executed = []
+
+        class FakeCursor:
+            def __init__(self):
+                self.closed = False
+
+            def execute(self, sql, params=()):
+                executed.append((sql, params))
+
+            def fetchone(self):
+                return {"id": 42}
+
+            def close(self):
+                self.closed = True
+
+        class FakeConn:
+            def __init__(self):
+                self.committed = False
+                self.rolled_back = False
+                self.closed = False
+
+            def cursor(self):
+                return FakeCursor()
+
+            def commit(self):
+                self.committed = True
+
+            def rollback(self):
+                self.rolled_back = True
+
+            def close(self):
+                self.closed = True
+
+        fake_conn = FakeConn()
+        pg_url = "postgresql://u:p@aws-0-eu-central-1.pooler.supabase.com:6543/postgres"
+        with mock.patch.object(db, "_connect_postgres", return_value=(fake_conn, "psycopg3")):
+            with db.get_connection(pg_url) as handle:
+                self.assertEqual(handle.engine, "postgresql")
+                new_id = handle.insert_returning_id(
+                    "INSERT INTO leads (name, email, created_at) VALUES (?, ?, ?)",
+                    ("Test", "t@example.com", "2026-12-25"),
+                )
+                self.assertEqual(new_id, 42)
+
+        self.assertTrue(fake_conn.committed)
+        self.assertFalse(fake_conn.rolled_back)
+        self.assertTrue(fake_conn.closed)
+        self.assertIn("VALUES (%s, %s, %s) RETURNING id", executed[0][0])
+
+        # Verify rollback on error
+        fake_conn_err = FakeConn()
+        with mock.patch.object(db, "_connect_postgres", return_value=(fake_conn_err, "psycopg3")):
+            with self.assertRaises(RuntimeError):
+                with db.get_connection(pg_url):
+                    raise RuntimeError("boom")
+        self.assertTrue(fake_conn_err.rolled_back)
+        self.assertTrue(fake_conn_err.closed)
 
 
 if __name__ == "__main__":
