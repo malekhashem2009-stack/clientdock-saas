@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ project.title }} — بوابة العميل | ClientDock</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="navbar no-print">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">CD</span>
+        <span>{{ project.agency_name }}</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="/dashboard">العودة للوحة التحكم</a>
+        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">طباعة / تصدير PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 2.2rem 0 4rem; max-width: 960px">
+    <!-- Proposal Header -->
+    <section class="card" style="margin-bottom:1.5rem">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem">
+        <div>
+          <span class="badge">بوابة عرض وتعميد رسمي • {{ project.agency_name }}</span>
+          <h1 style="margin:0.55rem 0 0.35rem;font-size:clamp(1.5rem, 3vw, 2.1rem)">{{ project.title }}</h1>
+          <p style="margin:0;color:var(--text-muted)">
+            مُعدّ خصيصاً لـ: <strong style="color:var(--text)">{{ project.client_name }}</strong> ({{ project.client_email }})
+          </p>
+        </div>
+        <div style="text-align:left">
+          {% if project.status == 'approved' %}
+            <span class="badge badge-success" style="font-size:0.9rem;padding:0.45rem 0.9rem">معتمد وموقّع رسمياً ✓</span>
+          {% else %}
+            <span class="badge badge-warning" style="font-size:0.9rem;padding:0.45rem 0.9rem">بانتظار اعتماد العميل</span>
+          {% endif %}
+          <div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.5rem">رقم المرجع: #{{ project.portal_token }}</div>
+        </div>
+      </div>
+
+      {% if project.summary %}
+        <div style="margin-top:1.25rem;padding-top:1.1rem;border-top:1px solid var(--border)">
+          <h3 style="margin:0 0 0.45rem;font-size:1rem">ملخص المشروع ونطاق العمل</h3>
+          <p style="margin:0;color:var(--text-muted)">{{ project.summary }}</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- Key Financial & Protection Terms -->
+    <section class="grid-4" style="margin-bottom:1.5rem">
+      <div class="stat-card">
+        <div class="stat-label">إجمالي قيمة المشروع</div>
+        <div class="stat-value" style="color:#7dd3fc">${{ "{:,.0f}".format(project.total_amount) }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">الدفعة المقدمة ({{ project.deposit_percent }}%)</div>
+        <div class="stat-value">${{ "{:,.0f}".format(project.deposit_amount) }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">سقف جولات التعديل</div>
+        <div class="stat-value">{{ project.revision_limit }} جولات</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">نسبة الإنجاز الحالية</div>
+        <div class="stat-value" style="color:var(--success)">{{ project.progress_percent }}%</div>
+      </div>
+    </section>
+
+    <!-- Milestones Breakdown -->
+    <section class="card" style="margin-bottom:1.5rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem">
+        <h2 style="margin:0;font-size:1.3rem">جدول المراحل والدفعات (Milestones)</h2>
+        <span style="font-size:0.88rem;color:var(--text-muted)">العملة: {{ project.currency }}</span>
+      </div>
+
+      <div class="progress-track" style="margin-bottom:1.2rem">
+        <div class="progress-fill" style="width: {{ project.progress_percent }}%"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>المرحلة والمخرجات</th>
+              <th>تاريخ التسليم</th>
+              <th>الحالة</th>
+              <th>القيمة</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in project.milestones %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>
+                <strong>{{ m.title }}</strong>
+                {% if m.description %}
+                  <div style="font-size:0.84rem;color:var(--text-muted)">{{ m.description }}</div>
+                {% endif %}
+              </td>
+              <td>{{ m.due_date or 'يُحدّد عند البدء' }}</td>
+              <td>
+                {% if m.status == 'completed' %}
+                  <span class="badge badge-success">مكتمل</span>
+                {% elif m.status == 'in_progress' %}
+                  <span class="badge badge-warning">قيد التنفيذ</span>
+                {% else %}
+                  <span class="badge">قيد الانتظار</span>
+                {% endif %}
+              </td>
+              <td><strong>${{ "{:,.0f}".format(m.amount) }}</strong></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Deliverables & Scope Protection Clause -->
+    <section class="card" style="margin-bottom:1.5rem">
+      <h2 style="margin:0 0 0.65rem;font-size:1.25rem">شروط التسليم وحماية النطاق</h2>
+      <p style="margin:0 0 0.75rem;color:var(--text-muted)">
+        {{ project.deliverables_note or "تنتقل حقوق الملكية الفكرية والملفات المصدرية للعميل فور إتمام السداد الكامل. أي مهام خارج جدول المراحل المذكور أعلاه تُسعّر كطلب تغيير منفصل." }}
+      </p>
+      <ul class="feature-list" style="margin:0">
+        <li>يبدأ التنفيذ فور تأكيد التوقيع الإلكتروني وسداد الدفعة المقدمة ({{ project.deposit_percent }}% — ${{ "{:,.0f}".format(project.deposit_amount) }}).</li>
+        <li>يتضمن العرض {{ project.revision_limit }} جولات تعديل مجانية ضمن النطاق المتفق عليه لكل مرحلة.</li>
+        <li>يتم توثيق جميع الموافقات والتعديلات داخل سجل التدقيق الزمني لهذه البوابة.</li>
+      </ul>
+    </section>
+
+    <!-- E-Signature Box -->
+    <section class="card" style="margin-bottom:1.5rem;{% if project.status == 'approved' %}border-color:rgba(34,197,94,0.45){% else %}border-color:var(--border-strong){% endif %}">
+      {% if project.status == 'approved' %}
+        <span class="badge badge-success">شهادة اعتماد وتوقيع إلكتروني موثّق</span>
+        <h2 style="margin:0.65rem 0 0.4rem">تم اعتماد هذا العرض رسمياً</h2>
+        <div class="grid-2" style="margin-top:1rem">
+          <div class="stat-card">
+            <div class="stat-label">اسم الموقّع المعتمد</div>
+            <div style="font-size:1.25rem;font-weight:800;color:#86efac">{{ project.signed_by }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">تاريخ ووقت التوثيق</div>
+            <div style="font-size:1.05rem;font-weight:700">{{ project.signed_at }}</div>
+          </div>
+        </div>
+      {% else %}
+        <span class="badge">الخطوة الأخيرة لبدء التنفيذ</span>
+        <h2 style="margin:0.6rem 0 0.4rem">اعتماد العرض والتوقيع الإلكتروني</h2>
+        <p style="margin:0 0 1.2rem;color:var(--text-muted)">بكتابة اسمك الكامل والضغط على زر الاعتماد، توافق على نطاق العمل وجدول المراحل والدفعة المقدمة الموضّحة أعلاه.</p>
+
+        <form id="portal-sign-form" data-portal-token="{{ project.portal_token }}" class="no-print">
+          <div class="form-group">
+            <label for="signer-name">الاسم الكامل والصفة (التوقيع الإلكتروني)</label>
+            <input id="signer-name" class="input" name="signer_name" placeholder="مثال: خالد العتيبي — المدير التنفيذي" required />
+          </div>
+          <div class="form-group" style="display:flex;align-items:center;gap:0.6rem">
+            <input id="agree-terms" type="checkbox" name="agree_terms" required style="width:18px;height:18px;accent-color:var(--accent)" />
+            <label for="agree-terms" style="margin:0;cursor:pointer">أؤكد اطلاعي وموافقتي على جدول المراحل، الدفعة المقدمة ({{ project.deposit_percent }}%)، وسقف التعديلات ({{ project.revision_limit }} جولات).</label>
+          </div>
+          <button type="submit" class="btn btn-success" style="width:100%;padding:0.9rem;font-size:1rem">توقيع واعتماد العرض رسمياً ✓</button>
+        </form>
+      {% endif %}
+    </section>
+
+    <!-- Audit Trail -->
+    <section class="card">
+      <h3 style="margin-top:0">سجل التدقيق الزمني (Audit Log)</h3>
+      {% if project.audit_logs %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الحدث</th>
+                <th>الجهة</th>
+                <th>التوقيت (UTC)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for log in project.audit_logs %}
+              <tr>
+                <td>{{ log.action }}</td>
+                <td><strong>{{ log.actor }}</strong></td>
+                <td style="color:var(--text-muted);font-size:0.84rem">{{ log.created_at }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color:var(--text-muted)">لا توجد أحداث مسجلة بعد.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

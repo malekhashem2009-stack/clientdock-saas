@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم الوكالة — ClientDock</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">CD</span>
+        <span>ClientDock</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/">الصفحة الرئيسية</a>
+        <a href="/dashboard" class="active">لوحة التحكم</a>
+        <a href="/guard">فاحص العقود</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="#new-project">+ بوابة عميل جديدة</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 2.2rem 0 3.5rem">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:1.8rem">
+      <div>
+        <span class="badge">{{ agency_name }}</span>
+        <h1 style="margin:0.45rem 0 0.25rem;font-size:1.95rem">لوحة إدارة بوابات العملاء والإيرادات</h1>
+        <p style="margin:0;color:var(--text-muted)">أنشئ عروضاً احترافية، تابع تقدم المراحل، وشارك رابط التوقيع الإلكتروني مع عملائك.</p>
+      </div>
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap">
+        <a class="btn btn-ghost btn-sm" href="/guard">فحص عقد قبل الإرسال</a>
+        <a class="btn btn-primary btn-sm" href="#new-project">إنشاء بوابة مشروع</a>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <section class="grid-4" style="margin-bottom:2rem">
+      <div class="stat-card">
+        <div class="stat-label">إجمالي قيمة المشاريع</div>
+        <div class="stat-value">${{ "{:,.0f}".format(stats.total_pipeline) }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">القيمة المعتمدة والموقّعة</div>
+        <div class="stat-value" style="color:var(--success)">${{ "{:,.0f}".format(stats.approved_value) }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">المشاريع (معتمد / بانتظار التوقيع)</div>
+        <div class="stat-value">{{ stats.approved_projects }} / {{ stats.pending_projects }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">طلبات الاشتراك (Leads)</div>
+        <div class="stat-value">{{ stats.leads_count }}</div>
+      </div>
+    </section>
+
+    <!-- Active Portals List -->
+    <section style="margin-bottom:2.5rem">
+      <h2 style="margin:0 0 1rem">بوابات العملاء النشطة ({{ projects|length }})</h2>
+
+      {% if projects %}
+        <div style="display:flex;flex-direction:column;gap:1.25rem">
+          {% for project in projects %}
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1rem">
+              <div>
+                <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap">
+                  <h3 style="margin:0;font-size:1.25rem">{{ project.title }}</h3>
+                  {% if project.status == 'approved' %}
+                    <span class="badge badge-success">معتمد وموقّع ✓</span>
+                  {% else %}
+                    <span class="badge badge-warning">بانتظار توقيع العميل</span>
+                  {% endif %}
+                </div>
+                <div style="color:var(--text-muted);font-size:0.9rem;margin-top:0.35rem">
+                  العميل: <strong>{{ project.client_name }}</strong> ({{ project.client_email }}) •
+                  الدفعة المقدمة: {{ project.deposit_percent }}% (${{ "{:,.0f}".format(project.deposit_amount) }}) •
+                  سقف التعديلات: {{ project.revision_limit }} جولات
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap">
+                <span style="font-size:1.3rem;font-weight:900;color:#7dd3fc;margin-left:0.5rem">
+                  ${{ "{:,.0f}".format(project.total_amount) }} {{ project.currency }}
+                </span>
+                <button type="button" class="btn btn-secondary btn-sm copy-portal-btn" data-portal-url="/portal/{{ project.portal_token }}">
+                  نسخ رابط البوابة
+                </button>
+                <a class="btn btn-primary btn-sm" href="/portal/{{ project.portal_token }}" target="_blank">
+                  فتح البوابة ↗
+                </a>
+              </div>
+            </div>
+
+            {% if project.summary %}
+              <p style="margin:0 0 1rem;color:var(--text-muted);font-size:0.93rem">{{ project.summary }}</p>
+            {% endif %}
+
+            <!-- Progress -->
+            <div style="margin-bottom:1rem">
+              <div style="display:flex;justify-content:space-between;font-size:0.84rem;color:var(--text-muted);margin-bottom:0.35rem">
+                <span>نسبة إنجاز المراحل</span>
+                <strong>{{ project.progress_percent }}%</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: {{ project.progress_percent }}%"></div>
+              </div>
+            </div>
+
+            <!-- Milestones Table -->
+            <div class="table-wrap" style="margin-bottom:1rem">
+              <table>
+                <thead>
+                  <tr>
+                    <th>المرحلة</th>
+                    <th>تاريخ الاستحقاق</th>
+                    <th>القيمة</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for m in project.milestones %}
+                  <tr>
+                    <td>
+                      <strong>{{ m.title }}</strong>
+                      {% if m.description %}
+                        <div style="font-size:0.82rem;color:var(--text-muted)">{{ m.description }}</div>
+                      {% endif %}
+                    </td>
+                    <td>{{ m.due_date or '—' }}</td>
+                    <td>${{ "{:,.0f}".format(m.amount) }}</td>
+                    <td style="min-width:155px">
+                      <select class="milestone-status-select" data-milestone-id="{{ m.id }}" style="padding:0.42rem 0.6rem;font-size:0.85rem">
+                        <option value="pending" {% if m.status == 'pending' %}selected{% endif %}>قيد الانتظار</option>
+                        <option value="in_progress" {% if m.status == 'in_progress' %}selected{% endif %}>قيد التنفيذ</option>
+                        <option value="completed" {% if m.status == 'completed' %}selected{% endif %}>مكتمل ✓</option>
+                      </select>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Quick Add Milestone -->
+            <form class="quick-milestone-form" data-project-id="{{ project.id }}" style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:0.6rem;align-items:center">
+              <input class="input" name="title" placeholder="إضافة مرحلة جديدة لهذا المشروع..." required />
+              <input class="input" name="amount" type="number" min="0" step="50" placeholder="المبلغ $" required />
+              <input class="input" name="due_date" type="date" />
+              <button type="submit" class="btn btn-secondary btn-sm">+ إضافة</button>
+            </form>
+
+            {% if project.signed_by %}
+              <div style="margin-top:0.9rem;padding:0.65rem 0.9rem;border-radius:9px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);font-size:0.86rem;color:#bbf7d0">
+                تم التوقيع الإلكتروني بواسطة <strong>{{ project.signed_by }}</strong> بتاريخ {{ project.signed_at }}
+              </div>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="card" style="text-align:center;color:var(--text-muted)">لا توجد مشاريع بعد. أنشئ أول بوابة عميل من النموذج أدناه.</div>
+      {% endif %}
+    </section>
+
+    <!-- Create New Project Portal -->
+    <section id="new-project" style="margin-bottom:2.5rem">
+      <div class="card">
+        <span class="badge">توليد بوابة فورية</span>
+        <h2 style="margin:0.5rem 0 1.2rem">إنشاء بوابة عميل جديدة</h2>
+
+        <form id="create-project-form">
+          <div class="grid-3">
+            <div class="form-group">
+              <label>عنوان المشروع</label>
+              <input class="input" name="title" placeholder="مثال: تطوير متجر إلكتروني وهوية بصرية" required />
+            </div>
+            <div class="form-group">
+              <label>اسم العميل / الشركة</label>
+              <input class="input" name="client_name" placeholder="مثال: شركة الأفق للتقنية" required />
+            </div>
+            <div class="form-group">
+              <label>البريد الإلكتروني للعميل</label>
+              <input class="input" type="email" name="client_email" placeholder="client@company.com" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>نسبة الدفعة المقدمة (%)</label>
+              <input class="input" type="number" name="deposit_percent" min="0" max="100" value="50" />
+            </div>
+            <div class="form-group">
+              <label>الحد الأقصى لجولات التعديل</label>
+              <input class="input" type="number" name="revision_limit" min="0" max="10" value="2" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>ملخص نطاق العمل</label>
+              <textarea name="summary" rows="3" placeholder="اشرح للعميل ما سيتم تسليمه بوضوح..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>بنود الحماية والمخرجات (تظهر فوق التوقيع)</label>
+              <textarea name="deliverables_note" rows="3" placeholder="مثال: تنتقل الملكية الفكرية بعد السداد الكامل، يشمل العرض جولتي تعديل فقط."></textarea>
+            </div>
+          </div>
+
+          <div style="margin:1.1rem 0">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem">
+              <label style="font-weight:700">مراحل التنفيذ والتسعير (Milestones)</label>
+              <button type="button" id="add-milestone-row" class="btn btn-ghost btn-sm">+ إضافة صف مرحلة</button>
+            </div>
+            <div id="milestones-builder">
+              <div class="grid-3 milestone-draft-row" style="margin-bottom:0.65rem">
+                <input class="input ms-title" placeholder="المرحلة 1: التحليل والتصميم" required />
+                <input class="input ms-amount" type="number" min="0" step="50" placeholder="المبلغ (USD)" required />
+                <input class="input ms-due" type="date" />
+              </div>
+              <div class="grid-3 milestone-draft-row" style="margin-bottom:0.65rem">
+                <input class="input ms-title" placeholder="المرحلة 2: التطوير والتسليم" />
+                <input class="input ms-amount" type="number" min="0" step="50" placeholder="المبلغ (USD)" />
+                <input class="input ms-due" type="date" />
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:0.9rem">إنشاء البوابة وتوليد رابط العميل</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Captured Leads -->
+    <section>
+      <div class="card">
+        <h2 style="margin-top:0">طلبات الاشتراك والوصول المبكر ({{ leads|length }})</h2>
+        {% if leads %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم</th>
+                  <th>البريد الإلكتروني</th>
+                  <th>حجم الفريق</th>
+                  <th>الخطة</th>
+                  <th>ملاحظات</th>
+                  <th>التاريخ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for lead in leads %}
+                <tr>
+                  <td><strong>{{ lead.name }}</strong></td>
+                  <td>{{ lead.email }}</td>
+                  <td>{{ lead.agency_size }}</td>
+                  <td><span class="badge">{{ lead.plan_interest }}</span></td>
+                  <td style="color:var(--text-muted)">{{ lead.notes or '—' }}</td>
+                  <td style="font-size:0.82rem;color:var(--text-muted)">{{ lead.created_at }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p style="color:var(--text-muted)">لا توجد طلبات مسجلة بعد.</p>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
