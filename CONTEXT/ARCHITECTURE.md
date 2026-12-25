@@ -23,3 +23,6 @@
   - `02_Marketing_Copy_and_Scripts.md` (نصوص Product Hunt, X, LinkedIn, Reddit, Cold Emails)
   - `03_Deploy_and_Monetize_Guide.md` (دليل النشر على Render وربط الدفع في 10 دقائق)
   - `ClientDock_Release.zip` (حزمة التطبيق الكاملة جاهزة للرفع الفوري)
+
+## طبقة قاعدة البيانات المزدوجة (Dual Database Engine)
+- يعمل `src/database.py` تلقائياً على **PostgreSQL / Supabase** عند ضبط متغير البيئة `DATABASE_URL` (يدعم `psycopg` v3 مع `prepare_threshold=None` للتوافق مع Supabase Pooler، و`psycopg2` كاحتياط)، ويعود تلقائياً إلى **SQLite3** محلياً وعند تمرير مسار ملف اختباري `db_path`.

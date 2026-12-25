@@ -7,3 +7,4 @@
 - **2026-12-25:** اعتماد `~~~` لبلوكات الكود داخل ملفات Markdown المولّدة عبر heredoc لتجنب تداخلها مع مستخرج بلوكات Bash في الجسر التلقائي.
 - **2026-12-25:** ضبط Gunicorn على `--workers 1 --threads 4 --preload` وتفعيل SQLite `WAL` و`busy_timeout=5000` لمنع أقفال قاعدة البيانات وتقليل استهلاك الذاكرة على خطة Render المجانية.
 - **2026-12-25:** إنشاء المستودع كـ Private (`malekhashem2009-stack/clientdock-saas`) لحماية كود المنتج وحزمة التسويق التجارية مع دعم كامل للنشر عبر Render Blueprint.
+- **2026-12-25:** اعتماد `psycopg[binary]>=3.2.0` في `requirements.txt` (مع دعم احتياطي لـ `psycopg2`) وضبط `prepare_threshold=None` و`sslmode=require` لضمان التوافق التام مع Supabase Transaction Pooler (منفذ 6543) وSession Pooler وRender Postgres دون التأثير على SQLite المحلي.

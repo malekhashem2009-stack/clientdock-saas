@@ -88,6 +88,7 @@ def create_app(db_path=None, seed_demo=True):
         return jsonify({
             "status": "ok",
             "service": "ClientDock",
+            "database": db.get_db_info(current_db()),
             "stats": db.get_dashboard_stats(current_db()),
         })
 
