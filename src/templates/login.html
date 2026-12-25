@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل دخول الإدارة — ClientDock</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">CD</span>
+        <span>ClientDock</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/">الصفحة الرئيسية</a>
+        <a href="/guard">فاحص العقود</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 4.5rem 0; max-width: 480px">
+    <div class="card">
+      <span class="badge">بوابة محمية • {{ agency_name }}</span>
+      <h1 style="margin:0.65rem 0 0.35rem;font-size:1.65rem">تسجيل دخول لوحة التحكم</h1>
+      <p style="margin:0 0 1.4rem;color:var(--text-muted);font-size:0.93rem">
+        أدخل كلمة مرور الإدارة للوصول إلى بوابات العملاء، إدارة المراحل، وطلبات الاشتراك المسجلة.
+      </p>
+
+      {% if error %}
+        <div style="margin-bottom:1rem;padding:0.75rem 0.95rem;border-radius:9px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);color:#fecaca;font-size:0.9rem">
+          {{ error }}
+        </div>
+      {% endif %}
+
+      <form method="post" action="/login">
+        <input type="hidden" name="next" value="{{ next_url }}" />
+        <div class="form-group">
+          <label for="admin-password">كلمة مرور الإدارة</label>
+          <input id="admin-password" class="input" type="password" name="password" placeholder="أدخل كلمة المرور..." autocomplete="current-password" required autofocus />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:0.85rem">دخول إلى لوحة التحكم</button>
+      </form>
+
+      <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border);text-align:center;font-size:0.86rem;color:var(--text-muted)">
+        الصفحة الرئيسية وفاحص العقود وروابط بوابات العملاء تبقى متاحة دائماً بدون تسجيل دخول.
+      </div>
+    </div>
+  </main>
+</body>
+</html>

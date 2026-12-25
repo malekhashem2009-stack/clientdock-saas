@@ -20,6 +20,9 @@
       </nav>
       <div class="nav-actions">
         <a class="btn btn-secondary btn-sm" href="#new-project">+ بوابة عميل جديدة</a>
+        {% if admin_protected %}
+        <a class="btn btn-ghost btn-sm" href="/logout">تسجيل الخروج</a>
+        {% endif %}
       </div>
     </div>
   </header>

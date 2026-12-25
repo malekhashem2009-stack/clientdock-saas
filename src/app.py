@@ -1,8 +1,10 @@
+import hmac
 import os
 import re
 import sys
+from functools import wraps
 from pathlib import Path
-from flask import Flask, abort, jsonify, render_template, request
+from flask import Flask, abort, jsonify, redirect, render_template, request, session, url_for
 
 SRC_DIR = Path(__file__).resolve().parent
 if str(SRC_DIR) not in sys.path:
@@ -14,7 +16,14 @@ from scope_guard import SAMPLE_CONTRACTS, analyze_contract
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-def create_app(db_path=None, seed_demo=True):
+def _safe_next_url(raw_next: str) -> str:
+    candidate = (raw_next or "").strip()
+    if candidate.startswith("/") and not candidate.startswith("//"):
+        return candidate
+    return "/dashboard"
+
+
+def create_app(db_path=None, seed_demo=True, admin_password=None):
     app = Flask(
         __name__,
         template_folder=str(SRC_DIR / "templates"),
@@ -23,6 +32,14 @@ def create_app(db_path=None, seed_demo=True):
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "clientdock-dev-secret-key")
     app.config["DB_PATH"] = db_path
     app.config["JSON_AS_ASCII"] = False
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_SECURE"] = os.environ.get("APP_ENV") == "production"
+    app.config["ADMIN_PASSWORD"] = (
+        admin_password.strip()
+        if isinstance(admin_password, str)
+        else os.environ.get("ADMIN_PASSWORD", "").strip()
+    )
 
     db.init_db(db_path)
     if seed_demo:
@@ -31,11 +48,64 @@ def create_app(db_path=None, seed_demo=True):
     def current_db():
         return app.config.get("DB_PATH")
 
+    def is_admin_protected() -> bool:
+        return bool(app.config.get("ADMIN_PASSWORD"))
+
+    def is_admin_authenticated() -> bool:
+        if not is_admin_protected():
+            return True
+        return bool(session.get("cd_admin_auth"))
+
+    def admin_required(fn):
+        @wraps(fn)
+        def wrapper(*args, **kwargs):
+            if is_admin_authenticated():
+                return fn(*args, **kwargs)
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "يتطلب تسجيل دخول الإدارة للوصول إلى هذا المسار."}), 401
+            return redirect(url_for("login_page", next=request.path))
+
+        return wrapper
+
     def payment_links():
         return {
             "starter": os.environ.get("STRIPE_PAYMENT_LINK_STARTER", "#waitlist"),
             "agency": os.environ.get("STRIPE_PAYMENT_LINK_AGENCY", "#waitlist"),
         }
+
+    # -------------------- Auth Pages --------------------
+
+    @app.route("/login", methods=["GET", "POST"])
+    def login_page():
+        next_url = _safe_next_url(request.values.get("next", "/dashboard"))
+        if is_admin_authenticated():
+            return redirect(next_url)
+
+        error = None
+        status_code = 200
+        if request.method == "POST":
+            entered = (request.form.get("password") or "").strip()
+            expected = app.config.get("ADMIN_PASSWORD", "")
+            if expected and hmac.compare_digest(entered, expected):
+                session["cd_admin_auth"] = True
+                return redirect(next_url)
+            error = "كلمة مرور الإدارة غير صحيحة. حاول مرة أخرى."
+            status_code = 401
+
+        return (
+            render_template(
+                "login.html",
+                error=error,
+                next_url=next_url,
+                agency_name=os.environ.get("AGENCY_NAME", "ClientDock Studio"),
+            ),
+            status_code,
+        )
+
+    @app.route("/logout", methods=["GET", "POST"])
+    def logout_page():
+        session.pop("cd_admin_auth", None)
+        return redirect(url_for("landing_page"))
 
     # -------------------- Web Pages --------------------
 
@@ -53,6 +123,7 @@ def create_app(db_path=None, seed_demo=True):
         )
 
     @app.get("/dashboard")
+    @admin_required
     def dashboard_page():
         projects = db.list_projects(current_db())
         leads = db.list_leads(current_db())
@@ -62,6 +133,7 @@ def create_app(db_path=None, seed_demo=True):
             projects=projects,
             leads=leads,
             stats=stats,
+            admin_protected=is_admin_protected(),
             agency_name=os.environ.get("AGENCY_NAME", "ClientDock Studio"),
         )
 
@@ -88,11 +160,13 @@ def create_app(db_path=None, seed_demo=True):
         return jsonify({
             "status": "ok",
             "service": "ClientDock",
+            "admin_protected": is_admin_protected(),
             "database": db.get_db_info(current_db()),
             "stats": db.get_dashboard_stats(current_db()),
         })
 
     @app.get("/api/projects")
+    @admin_required
     def api_list_projects():
         return jsonify({
             "projects": db.list_projects(current_db()),
@@ -100,6 +174,7 @@ def create_app(db_path=None, seed_demo=True):
         })
 
     @app.post("/api/projects")
+    @admin_required
     def api_create_project():
         payload = request.get_json(silent=True) or {}
         title = str(payload.get("title", "")).strip()
@@ -139,6 +214,7 @@ def create_app(db_path=None, seed_demo=True):
         return jsonify({"project": project, "portal_url": f"/portal/{project['portal_token']}"}), 201
 
     @app.get("/api/projects/<int:project_id>")
+    @admin_required
     def api_get_project(project_id):
         project = db.get_project_by_id(project_id, current_db())
         if not project:
@@ -146,6 +222,7 @@ def create_app(db_path=None, seed_demo=True):
         return jsonify({"project": project})
 
     @app.post("/api/projects/<int:project_id>/milestones")
+    @admin_required
     def api_add_milestone(project_id):
         payload = request.get_json(silent=True) or {}
         title = str(payload.get("title", "")).strip()
@@ -171,6 +248,7 @@ def create_app(db_path=None, seed_demo=True):
         return jsonify({"project": project}), 201
 
     @app.patch("/api/milestones/<int:milestone_id>")
+    @admin_required
     def api_update_milestone(milestone_id):
         payload = request.get_json(silent=True) or {}
         new_status = str(payload.get("status", "")).strip()
@@ -221,6 +299,7 @@ def create_app(db_path=None, seed_demo=True):
         return jsonify(result)
 
     @app.get("/api/leads")
+    @admin_required
     def api_list_leads():
         return jsonify({"leads": db.list_leads(current_db())})
 

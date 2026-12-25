@@ -18,7 +18,7 @@ class ClientDockIntegrationTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.db_path = Path(self._tmp.name) / "test_clientdock.db"
-        self.app = create_app(db_path=self.db_path, seed_demo=True)
+        self.app = create_app(db_path=self.db_path, seed_demo=True, admin_password="")
         self.app.config["TESTING"] = True
         self.client = self.app.test_client()
 
@@ -269,6 +269,64 @@ class DualDatabaseLayerTest(unittest.TestCase):
                     raise RuntimeError("boom")
         self.assertTrue(fake_conn_err.rolled_back)
         self.assertTrue(fake_conn_err.closed)
+
+
+
+
+class AdminAuthGateTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.db_path = Path(self._tmp.name) / "auth_test.db"
+        self.app = create_app(db_path=self.db_path, seed_demo=True, admin_password="StrongAdminPass!2026")
+        self.app.config["TESTING"] = True
+        self.app.config["SESSION_COOKIE_SECURE"] = False
+        self.client = self.app.test_client()
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_admin_gate_blocks_private_and_allows_public(self):
+        # Health indicates protection active
+        h = self.client.get("/api/health").get_json()
+        self.assertTrue(h["admin_protected"])
+
+        # Private routes blocked before login
+        r_dash = self.client.get("/dashboard")
+        self.assertEqual(r_dash.status_code, 302)
+        self.assertIn("/login", r_dash.headers["Location"])
+
+        self.assertEqual(self.client.get("/api/projects").status_code, 401)
+        self.assertEqual(self.client.get("/api/leads").status_code, 401)
+        self.assertEqual(self.client.post("/api/projects", json={"title": "X"}).status_code, 401)
+
+        # Public routes still open for visitors & clients
+        self.assertEqual(self.client.get("/").status_code, 200)
+        self.assertEqual(self.client.get("/guard").status_code, 200)
+        self.assertEqual(self.client.get("/portal/demo-nova-saas").status_code, 200)
+        self.assertEqual(
+            self.client.post("/api/leads", json={"name": "Public Lead", "email": "lead@example.com"}).status_code,
+            201,
+        )
+        self.assertEqual(
+            self.client.post("/api/portal/demo-nova-saas/sign", json={"signer_name": "Client Signer"}).status_code,
+            200,
+        )
+
+        # Wrong password rejected
+        bad_login = self.client.post("/login", data={"password": "wrong"})
+        self.assertEqual(bad_login.status_code, 401)
+
+        # Valid login unlocks dashboard & admin APIs
+        ok_login = self.client.post("/login", data={"password": "StrongAdminPass!2026", "next": "/dashboard"})
+        self.assertEqual(ok_login.status_code, 302)
+        self.assertEqual(self.client.get("/dashboard").status_code, 200)
+        self.assertEqual(self.client.get("/api/projects").status_code, 200)
+        self.assertEqual(self.client.get("/api/leads").status_code, 200)
+
+        # Logout locks again
+        self.client.get("/logout")
+        self.assertEqual(self.client.get("/dashboard").status_code, 302)
+        self.assertEqual(self.client.get("/api/projects").status_code, 401)
 
 
 if __name__ == "__main__":

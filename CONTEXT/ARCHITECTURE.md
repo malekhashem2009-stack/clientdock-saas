@@ -26,3 +26,8 @@
 
 ## طبقة قاعدة البيانات المزدوجة (Dual Database Engine)
 - يعمل `src/database.py` تلقائياً على **PostgreSQL / Supabase** عند ضبط متغير البيئة `DATABASE_URL` (يدعم `psycopg` v3 مع `prepare_threshold=None` للتوافق مع Supabase Pooler، و`psycopg2` كاحتياط)، ويعود تلقائياً إلى **SQLite3** محلياً وعند تمرير مسار ملف اختباري `db_path`.
+
+## طبقة حماية لوحة التحكم (Admin Session Gate)
+- يتم تفعيل قفل الجلسة تلقائياً عند ضبط متغير البيئة `ADMIN_PASSWORD` (مقارنة آمنة عبر `hmac.compare_digest` وكوكي جلسة `HttpOnly` + `SameSite=Lax`).
+- المسارات المحمية: `/dashboard`، `/api/projects`، `/api/projects/*`، `/api/milestones/*`، و`GET /api/leads`.
+- المسارات العامة المفتوحة للزوار والعملاء: `/`، `/guard`، `/api/scope-guard/*`، `/portal/<token>`، `/api/portal/<token>*`، `POST /api/leads`، و`/api/health`.
