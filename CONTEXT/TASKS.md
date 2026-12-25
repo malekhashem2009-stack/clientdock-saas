@@ -1,6 +1,6 @@
 # ClientDock — طابور المهام (Tasks)
 
-- [ ] المهمة 1: التحقق من حزم Python المطلوبة (Flask, Gunicorn) وتجهيز بيئة المشروع (.gitignore, .env.example, requirements.txt) وملف قاعدة البيانات `src/database.py` مع بيانات تجريبية واقعية.
+- [x] المهمة 1: التحقق من حزم Python المطلوبة (Flask, Gunicorn) وتجهيز بيئة المشروع (.gitignore, .env.example, requirements.txt) وملف قاعدة البيانات `src/database.py` مع بيانات تجريبية واقعية.
 - [ ] المهمة 2: بناء محرك فحص العقود ونطاق العمل `src/scope_guard.py` (دعم عربي/إنجليزي، تقييم المخاطر، وكشف 8 ثغرات تعاقدية مع بنود بديلة جاهزة) واختباره.
 - [ ] المهمة 3: بناء السيرفر والـ REST API الكامل في `src/app.py` (إدارة المشاريع، المراحل، التوقيع الإلكتروني، فحص العقود، وحفظ طلبات الاشتراك/Waitlist).
 - [ ] المهمة 4: تصميم نظام الواجهات `src/static/css/style.css` و`src/static/js/app.js` وبناء صفحة الهبوط البيعية `src/templates/landing.html` مع حاسبة ROI ونموذج التسجيل.
