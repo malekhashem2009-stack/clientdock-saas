@@ -12,4 +12,4 @@
 - [x] المهمة 10: حفظ مفتاح Render API محلياً بعزل تام عن Git، بناء سكربت `src/deploy_render.py`، إنشاء خدمة `clientdock-saas` على Render وبدء النشر التلقائي.
 - [x] المهمة 11: متابعة حالة النشر على Render حتى تصبح Live، فحص الرابط الحي وجميع المسارات عبر HTTPS، وتحديث التوثيق والملخص النهائي.
 - [x] المهمة 12: تحديث `requirements.txt` و`.env.example` وإعادة بناء `src/database.py` لدعم PostgreSQL/Supabase تلقائياً عبر `DATABASE_URL` مع الإبقاء على SQLite محلياً، وإظهار نوع المحرك بأمان في `/api/health`.
-- [ ] المهمة 13: كتابة اختبارات طبقة PostgreSQL/SQLite في `src/test_app.py` وتشغيلها بصرامة، تحديث دليل النشر و`ClientDock_Release.zip`، رفع التحديث إلى GitHub، والتحقق من تحديث النشر حياً على Render.
+- [x] المهمة 13: كتابة اختبارات طبقة PostgreSQL/SQLite في `src/test_app.py` وتشغيلها بصرامة، تحديث دليل النشر و`ClientDock_Release.zip`، رفع التحديث إلى GitHub، والتحقق من تحديث النشر حياً على Render.
