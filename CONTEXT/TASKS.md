@@ -14,5 +14,5 @@
 - [x] المهمة 12: تحديث `requirements.txt` و`.env.example` وإعادة بناء `src/database.py` لدعم PostgreSQL/Supabase تلقائياً عبر `DATABASE_URL` مع الإبقاء على SQLite محلياً، وإظهار نوع المحرك بأمان في `/api/health`.
 - [x] المهمة 13: كتابة اختبارات طبقة PostgreSQL/SQLite في `src/test_app.py` وتشغيلها بصرامة، تحديث دليل النشر و`ClientDock_Release.zip`، رفع التحديث إلى GitHub، والتحقق من تحديث النشر حياً على Render.
 - [x] المهمة 14: بناء نظام حماية لوحة التحكم ومسارات الإدارة (`ADMIN_PASSWORD` + `src/templates/login.html` + زر تسجيل الخروج) وإضافة اختبارات الأمان في `src/test_app.py` وتشغيلها.
-- [ ] المهمة 15: ترقية `src/deploy_render.py` لإنشاء/ربط قاعدة PostgreSQL دائمة على Render وتوليد `ADMIN_PASSWORD` محلياً وضبط متغيرات البيئة على Render ثم تحديث الحزمة والرفع والنشر.
+- [x] المهمة 15: ترقية `src/deploy_render.py` لإنشاء/ربط قاعدة PostgreSQL دائمة على Render وتوليد `ADMIN_PASSWORD` محلياً وضبط متغيرات البيئة على Render ثم تحديث الحزمة والرفع والنشر.
 - [ ] المهمة 16: متابعة اكتمال النشر على Render حتى يصبح `live`، والتحقق الفعلي عبر HTTPS من تفعيل PostgreSQL وحماية `/dashboard` وتسجيل الدخول وعمل المسارات العامة.
