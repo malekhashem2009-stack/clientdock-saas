@@ -3,7 +3,7 @@
 - [x] المهمة 1: التحقق من حزم Python المطلوبة (Flask, Gunicorn) وتجهيز بيئة المشروع (.gitignore, .env.example, requirements.txt) وملف قاعدة البيانات `src/database.py` مع بيانات تجريبية واقعية.
 - [x] المهمة 2: بناء محرك فحص العقود ونطاق العمل `src/scope_guard.py` (دعم عربي/إنجليزي، تقييم المخاطر، وكشف 8 ثغرات تعاقدية مع بنود بديلة جاهزة) واختباره.
 - [x] المهمة 3: بناء السيرفر والـ REST API الكامل في `src/app.py` (إدارة المشاريع، المراحل، التوقيع الإلكتروني، فحص العقود، وحفظ طلبات الاشتراك/Waitlist).
-- [ ] المهمة 4: تصميم نظام الواجهات `src/static/css/style.css` و`src/static/js/app.js` وبناء صفحة الهبوط البيعية `src/templates/landing.html` مع حاسبة ROI ونموذج التسجيل.
+- [x] المهمة 4: تصميم نظام الواجهات `src/static/css/style.css` و`src/static/js/app.js` وبناء صفحة الهبوط البيعية `src/templates/landing.html` مع حاسبة ROI ونموذج التسجيل.
 - [ ] المهمة 5: بناء لوحة التحكم `src/templates/dashboard.html`، بوابة العميل القابلة للمشاركة والتوقيع والطباعة `src/templates/portal.html`، وصفحة فاحص العقود `src/templates/guard.html`.
 - [ ] المهمة 6: كتابة وتشغيل اختبارات التكامل الشاملة `src/test_app.py` واختبار تشغيل السيرفر الفعلي محلياً للتأكد من خلو جميع الصفحات والـ APIs من أي أخطاء.
 - [ ] المهمة 7: إعداد حزمة الإطلاق والتسويق الكاملة وملفات النشر السحابي (`render.yaml`, `Procfile`) وتجميع المخرجات النهائية في `deliverables/` بما فيها `ClientDock_Release.zip`.

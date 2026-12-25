@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClientDock — بوابات العملاء الذكية وحماية العقود للوكالات والفريلانسرز</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">CD</span>
+        <span>ClientDock</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">المميزات</a>
+        <a href="#roi">حاسبة العائد</a>
+        <a href="#pricing">الأسعار</a>
+        <a href="/guard">فاحص العقود المجاني</a>
+        <a href="/dashboard">لوحة التحكم</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-secondary btn-sm" href="/portal/{{ demo_token }}">معاينة بوابة عميل</a>
+        <a class="btn btn-primary btn-sm" href="#waitlist">ابدأ الآن</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="badge">منصة B2B للوكالات الرقمية والفريلانسرز</span>
+          <h1>أغلق صفقاتك أسرع، واحمِ <span class="gradient-text">أرباحك من تمدد النطاق</span> في بوابة عميل واحدة.</h1>
+          <p class="hero-subtitle">
+            وداعاً لتشتّت الواتساب وملفات PDF المنسية. مع <strong>ClientDock</strong> تمنح كل عميل رابط بوابة احترافي
+            يتضمن المراحل، الدفعة المقدمة، التوقيع الإلكتروني الموثّق، وفاحص ثغرات عقود فوري قبل أن تخسر ساعة عمل واحدة.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="/dashboard">جرّب لوحة الوكالة مباشرة</a>
+            <a class="btn btn-secondary" href="/guard">افحص عقدك مجاناً الآن</a>
+            <a class="btn btn-ghost" href="/portal/{{ demo_token }}">شاهد مثال بوابة عميل ↗</a>
+          </div>
+          <div class="trust-bar">
+            <span>✓ توقيع إلكتروني موثق بالوقت</span>
+            <span>✓ كشف 8 ثغرات تعاقدية (عربي / إنجليزي)</span>
+            <span>✓ تصدير PDF جاهز للعميل</span>
+          </div>
+        </div>
+
+        <div class="preview-window">
+          <div class="preview-topbar">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <span>clientdock.app/portal/{{ demo_token }}</span>
+            <span class="badge badge-success">بوابة مباشرة</span>
+          </div>
+          <div class="preview-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem">
+              <div>
+                <div style="font-size:0.8rem;color:var(--text-muted)">عرض مشروع نشط</div>
+                <strong>SaaS Conversion Redesign</strong>
+              </div>
+              <div style="text-align:left">
+                <div style="font-size:0.8rem;color:var(--text-muted)">الإجمالي</div>
+                <strong style="color:#7dd3fc">$5,000</strong>
+              </div>
+            </div>
+            <div class="mini-milestone">
+              <span>1. Discovery & Conversion Audit</span>
+              <span class="badge badge-success">مكتمل</span>
+            </div>
+            <div class="mini-milestone">
+              <span>2. High-Fidelity UI System</span>
+              <span class="badge badge-warning">قيد التنفيذ</span>
+            </div>
+            <div class="mini-milestone">
+              <span>3. Frontend Handoff & QA</span>
+              <span class="badge">دفعة 50% محمية</span>
+            </div>
+            <div style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:0.85rem">
+              <span style="color:var(--text-muted)">نطاق التعديلات: جولتان كحد أقصى</span>
+              <a href="/portal/{{ demo_token }}" style="color:var(--accent);font-weight:700">افتح البوابة ←</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Platform Metrics -->
+    <section style="padding: 1rem 0 2.5rem">
+      <div class="container grid-4">
+        <div class="stat-card">
+          <div class="stat-label">قيمة العقود في اللوحة الحية</div>
+          <div class="stat-value">${{ "{:,.0f}".format(stats.total_pipeline) }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">بوابات العملاء النشطة</div>
+          <div class="stat-value">{{ stats.total_projects }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">عمليات فحص العقود</div>
+          <div class="stat-value">{{ stats.scans_count }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">طلبات الاشتراك المبكر</div>
+          <div class="stat-value" id="stat-leads-count">{{ stats.leads_count }}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">لماذا تختار الوكالات ClientDock؟</span>
+          <h2>كل ما تحتاجه لتبدو كوكالة عالمية وتحمي دخلك من اليوم الأول</h2>
+          <p>أداتان عاليتا القيمة في منصة واحدة سريعة: إدارة وتوقيع عروض العملاء + درع فحص الثغرات التعاقدية.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card card-interactive">
+            <span class="badge">01 — بوابة العميل</span>
+            <h3>رابط واحد يغنيك عن 30 رسالة</h3>
+            <p style="color:var(--text-muted)">
+              أرسل لعميلك رابطاً خاصاً يعرض نطاق العمل، المراحل المرقّمة، الدفعة المقدمة، وسقف التعديلات بوضوح تام مع زر طباعة PDF فوري.
+            </p>
+          </div>
+          <div class="card card-interactive">
+            <span class="badge badge-success">02 — التوقيع الإلكتروني</span>
+            <h3>اعتماد رسمي موثّق بالوقت</h3>
+            <p style="color:var(--text-muted)">
+              يوقّع العميل اسمه داخل البوابة ليُسجَّل الاعتماد تلقائياً في سجل التدقيق (Audit Log) بالتاريخ والوقت، دون الحاجة لبرامج توقيع مكلفة.
+            </p>
+          </div>
+          <div class="card card-interactive">
+            <span class="badge badge-warning">03 — فاحص العقود الذكي</span>
+            <h3>اكشف الثغرات قبل التوقيع</h3>
+            <p style="color:var(--text-muted)">
+              الصق أي عقد بالعربية أو الإنجليزية ليكشف 8 مخاطر قاتلة (التعديلات المفتوحة، غياب العربون، Net 60، نقل الملكية المبكر) ويولّد ملحق حماية جاهز للنسخ.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive ROI Calculator -->
+    <section class="section" id="roi">
+      <div class="container">
+        <div class="card">
+          <div class="roi-box">
+            <div>
+              <span class="badge">حاسبة العائد الفوري (ROI)</span>
+              <h2 style="margin:0.6rem 0 0.5rem">كم تخسر شهرياً بسبب تمدد النطاق والمتابعة اليدوية؟</h2>
+              <p style="color:var(--text-muted);margin-bottom:1.4rem">
+                حرّك المؤشرات بحسب حجم عملك الشهري لترى القيمة الحقيقية التي تحميها ClientDock.
+              </p>
+
+              <div class="range-group">
+                <div class="range-header">
+                  <span>عدد العملاء / المشاريع شهرياً</span>
+                  <strong id="roi-clients-val">4 عملاء</strong>
+                </div>
+                <input id="roi-clients" type="range" min="1" max="20" value="4" />
+              </div>
+
+              <div class="range-group">
+                <div class="range-header">
+                  <span>متوسط قيمة المشروع الواحد</span>
+                  <strong id="roi-value-val">$1,500</strong>
+                </div>
+                <input id="roi-value" type="range" min="300" max="10000" step="100" value="1500" />
+              </div>
+
+              <div class="range-group">
+                <div class="range-header">
+                  <span>ساعات التنسيق والإدارة الموفّرة لكل عميل</span>
+                  <strong id="roi-hours-val">4 ساعات</strong>
+                </div>
+                <input id="roi-hours" type="range" min="1" max="15" value="4" />
+              </div>
+            </div>
+
+            <div class="roi-result-panel">
+              <div style="font-size:0.9rem;color:#cbd5e1">القيمة المحمية والموفّرة شهرياً</div>
+              <div class="roi-big" id="roi-total-gain">$1,440 / شهر</div>
+              <ul class="feature-list" style="margin:0.8rem 0 1.2rem">
+                <li id="roi-leak-saved">$720 محمية من تمدد النطاق</li>
+                <li id="roi-hours-total">16 ساعة إدارية موفّرة شهرياً</li>
+                <li id="roi-multiple">50x عائد مقابل خطة Starter ($29)</li>
+              </ul>
+              <a class="btn btn-primary" style="width:100%" href="#waitlist">احجز اشتراكك واسترجع أرباحك</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="section" id="pricing">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">تسعير واضح بدون عمولات خفية</span>
+          <h2>صفقة واحدة محمية تغطي اشتراكك لعام كامل</h2>
+          <p>ابدأ بالخطة المناسبة لحجم عملك، مع ضمان استرداد كامل خلال 14 يوماً.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card pricing-card">
+            <div>
+              <span class="badge">Starter — للفريلانسرز</span>
+              <div class="price-tag">$29 <small>/ شهرياً</small></div>
+              <p style="color:var(--text-muted);font-size:0.92rem">مثالية للمستقلين لإغلاق صفقات أكثر بمظهر احترافي.</p>
+              <ul class="feature-list">
+                <li>حتى 15 بوابة عميل نشطة</li>
+                <li>توقيع إلكتروني وسجل تدقيق كامل</li>
+                <li>فحص غير محدود للعقود (عربي/إنجليزي)</li>
+                <li>تصدير PDF لكل عرض وفاتورة</li>
+              </ul>
+            </div>
+            <a class="btn btn-secondary" style="width:100%" href="{{ payment_links.starter }}">اختر خطة Starter</a>
+          </div>
+
+          <div class="card pricing-card pricing-featured">
+            <div>
+              <span class="badge badge-success">Agency — الأكثر طلباً</span>
+              <div class="price-tag">$79 <small>/ شهرياً</small></div>
+              <p style="color:var(--text-muted);font-size:0.92rem">للوكالات والاستوديوهات التي تدير عدة عملاء بالتوازي.</p>
+              <ul class="feature-list">
+                <li>بوابات عملاء ومراحل غير محدودة</li>
+                <li>تخصيص هوية الوكالة (White-Label)</li>
+                <li>توليد ملاحق حماية تعاقدية مخصصة</li>
+                <li>لوحة متابعة الإيرادات وطلبات العملاء</li>
+              </ul>
+            </div>
+            <a class="btn btn-primary" style="width:100%" href="{{ payment_links.agency }}">ابدأ بخطة Agency</a>
+          </div>
+
+          <div class="card pricing-card">
+            <div>
+              <span class="badge badge-warning">Founders Deal — دفعة واحدة</span>
+              <div class="price-tag">$149 <small>/ مدى الحياة</small></div>
+              <p style="color:var(--text-muted);font-size:0.92rem">عرض محدود لأول 50 وكالة ومستقل في الإطلاق الأول.</p>
+              <ul class="feature-list">
+                <li>جميع مميزات خطة Agency بلا اشتراك شهري</li>
+                <li>تحديثات مجانية للنسخة الأولى بالكامل</li>
+                <li>إعداد أول 3 بوابات عملاء معك مباشرة</li>
+                <li>أولوية في طلب المميزات الجديدة</li>
+              </ul>
+            </div>
+            <a class="btn btn-ghost" style="width:100%" href="#waitlist">احجز مقعد المؤسسين</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Waitlist / Signup -->
+    <section class="section" id="waitlist">
+      <div class="container">
+        <div class="card" style="max-width:780px;margin:0 auto">
+          <div style="text-align:center;margin-bottom:1.6rem">
+            <span class="badge badge-success">تفعيل فوري خلال 24 ساعة</span>
+            <h2 style="margin:0.5rem 0">اطلب نسختك أو احجز عرض المؤسسين ($149)</h2>
+            <p style="color:var(--text-muted);margin:0">أدخل بياناتك لتفعيل مساحة وكالتك على ClientDock أو تجربة الديمو الكامل الآن.</p>
+          </div>
+
+          <form id="lead-form">
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="lead-name">الاسم الكامل</label>
+                <input id="lead-name" class="input" name="name" placeholder="مثال: أحمد السالم" required />
+              </div>
+              <div class="form-group">
+                <label for="lead-email">البريد الإلكتروني للعمل</label>
+                <input id="lead-email" class="input" type="email" name="email" placeholder="you@agency.com" required />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="lead-size">حجم الفريق</label>
+                <select id="lead-size" name="agency_size">
+                  <option value="solo">مستقل (شخص واحد)</option>
+                  <option value="2-5">استوديو صغير (2–5 أشخاص)</option>
+                  <option value="6-15">وكالة نامية (6–15 شخصاً)</option>
+                  <option value="15+">شركة (أكثر من 15 شخصاً)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="lead-plan">الخطة المطلوبة</label>
+                <select id="lead-plan" name="plan_interest">
+                  <option value="founders_lifetime">Founders Lifetime ($149 دفعة واحدة)</option>
+                  <option value="starter">Starter ($29/شهرياً)</option>
+                  <option value="agency">Agency ($79/شهرياً)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="lead-notes">ما أكبر مشكلة تواجهك مع العملاء حالياً؟ (اختياري)</label>
+              <textarea id="lead-notes" name="notes" rows="3" placeholder="مثال: تأخر الموافقات، التعديلات الإضافية بدون مقابل..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;padding:0.9rem">تسجيل طلب التفعيل المبكر</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>ClientDock</strong> — منصة بوابات العملاء وحماية العقود للوكالات الرقمية.</div>
+      <div class="nav-links">
+        <a href="/dashboard">لوحة التحكم</a>
+        <a href="/guard">فاحص العقود</a>
+        <a href="/portal/{{ demo_token }}">بوابة تجريبية</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
